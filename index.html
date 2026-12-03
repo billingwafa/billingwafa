@@ -203,6 +203,30 @@
     </div>
   </header>
 
+  <script>
+    (function () {
+      try {
+        var rawCache = localStorage.getItem('billing_wafa_supabase_cache_v1');
+        var parsedCache = rawCache ? JSON.parse(rawCache) : null;
+        var cachedLogo = parsedCache && parsedCache.settings && parsedCache.settings.logo_url
+          ? String(parsedCache.settings.logo_url).trim()
+          : '';
+        if (cachedLogo) {
+          ['header', 'login'].forEach(function (scope) {
+            var img = document.getElementById(scope + '-custom-logo');
+            var svg = document.getElementById(scope + '-default-logo');
+            if (img && svg) {
+              img.src = cachedLogo;
+              img.dataset.appliedLogo = cachedLogo;
+              img.classList.remove('hidden');
+              svg.classList.add('hidden');
+            }
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
@@ -896,6 +920,8 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       return trimmed;
     }
 
+    let logoExplicitlyCleared = false;
+
     function applyBrandLogoUI() {
       const brandName = appState.settings.nama_usaha || 'Billing Wafa';
       const logoUrl = String(appState.settings.logo_url || '').trim();
@@ -912,11 +938,17 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
         const svg = document.getElementById(svgId);
         if (!img || !svg) return;
         if (logoUrl) {
-          img.src = logoUrl;
+          if (img.dataset.appliedLogo !== logoUrl) {
+            img.src = logoUrl;
+            img.dataset.appliedLogo = logoUrl;
+          }
           img.classList.remove('hidden');
           svg.classList.add('hidden');
         } else {
-          img.removeAttribute('src');
+          if (img.dataset.appliedLogo) {
+            img.removeAttribute('src');
+            img.dataset.appliedLogo = '';
+          }
           img.classList.add('hidden');
           svg.classList.remove('hidden');
         }
@@ -927,7 +959,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       const img = document.getElementById(`${scope}-custom-logo`);
       const svg = document.getElementById(`${scope}-default-logo`);
       if (img) {
-        img.onerror = null;
+        img.dataset.appliedLogo = '';
         img.removeAttribute('src');
         img.classList.add('hidden');
       }
@@ -1228,8 +1260,11 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       });
     }
 
-    async function syncSharedBundleToCloud(overrideLogoUrl = null, overrideWaTemplate = null) {
-      if (!supabaseClient) return false;
+    async function syncSharedBundleToCloud(overrideLogoUrl = null, overrideWaTemplate = null, throwOnError = false) {
+      if (!supabaseClient) {
+        if (throwOnError) throw new Error('Klien Supabase belum terhubung');
+        return false;
+      }
       try {
         const current = appState.settings || {};
         const effectiveLogo = overrideLogoUrl !== null ? String(overrideLogoUrl || '').trim() : String(current.logo_url || '').trim();
@@ -1257,6 +1292,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
         return true;
       } catch (err) {
         console.warn('Sinkron bundle pengaturan ke cloud gagal:', err);
+        if (throwOnError) throw err;
         return false;
       }
     }
@@ -1448,9 +1484,13 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
             : (isArchiveBundleText(setRes.data.template_wa)
                 ? (appState.settings.template_wa || DEFAULT_WA_TEMPLATE)
                 : (setRes.data.template_wa || DEFAULT_WA_TEMPLATE));
-          const resolvedLogoUrl = isArchiveBundleText(rawTpl)
+          const cloudLogoUrl = isArchiveBundleText(rawTpl)
             ? (bundleData.logoUrl || '')
-            : (setRes.data.logo_url || appState.settings.logo_url || '');
+            : (setRes.data.logo_url || '');
+          const localLogoUrl = String(appState.settings.logo_url || '').trim();
+          const resolvedLogoUrl = logoExplicitlyCleared
+            ? ''
+            : (cloudLogoUrl || localLogoUrl);
           appState.settings = {
             ...appState.settings,
             ...setRes.data,
@@ -1458,6 +1498,10 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
             logo_url: resolvedLogoUrl,
             template_wa: String(resolvedTemplateWa).replace(/\*BitLink\*/gi, '*Billing Wafa*')
           };
+          if (!cloudLogoUrl && localLogoUrl && !logoExplicitlyCleared) {
+            syncSharedBundleToCloud(localLogoUrl, resolvedTemplateWa, false);
+          }
+          logoExplicitlyCleared = false;
         }
 
         persistLocalState();
@@ -2890,6 +2934,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
     }
 
     async function clearBrandLogo() {
+      logoExplicitlyCleared = true;
       appState.settings.logo_url = '';
       const fileInput = document.getElementById('setting-brand-logo-file');
       const urlInput = document.getElementById('setting-brand-logo');
@@ -2899,7 +2944,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       if (statusEl) statusEl.textContent = 'Logo dikembalikan ke ikon Wi-Fi bawaan.';
       persistLocalState();
       applyBrandLogoUI();
-      await syncSharedBundleToCloud('', null);
+      await syncSharedBundleToCloud('', null, false);
       await syncAllFromSupabase(false);
       showToast('Logo kustom dihapus & tersinkron ke semua perangkat.');
     }
@@ -2923,6 +2968,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       const brandAddrVal = document.getElementById('setting-brand-address').value.trim();
       const waTplVal = document.getElementById('setting-wa-template').value;
 
+      logoExplicitlyCleared = !brandLogoVal;
       appState.settings = {
         ...appState.settings,
         id: 1,
@@ -2935,12 +2981,12 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       applyBrandLogoUI();
 
       try {
-        await syncSharedBundleToCloud(brandLogoVal, waTplVal);
+        await syncSharedBundleToCloud(brandLogoVal, waTplVal, true);
         document.getElementById('setting-admin-pass').value = '';
         await syncAllFromSupabase(false);
         showToast('Pengaturan, logo & keamanan login disimpan & disamakan ke semua perangkat!');
       } catch (err) {
-        showToast('Pengaturan login/logo disimpan lokal. Catatan Cloud: ' + err.message, true);
+        showToast('Gagal menyimpan ke Cloud Supabase: ' + err.message, true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Pengaturan ke Supabase';
