@@ -146,7 +146,7 @@
   <script>
     (function () {
       try {
-        var raw = localStorage.getItem('bitlink_billing_auth_v1');
+        var raw = localStorage.getItem('billing_wafa_auth_v1');
         var parsed = raw ? JSON.parse(raw) : null;
         if (!parsed || !parsed.isAuthenticated) {
           var screen = document.getElementById('login-screen');
@@ -274,7 +274,7 @@
       <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
         <div class="relative flex-1 w-full md:max-w-md">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input type="text" id="search-input" oninput="renderCustomers()" placeholder="Cari nama, ID (BL-001), atau nomor WA..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition" />
+          <input type="text" id="search-input" oninput="renderCustomers()" placeholder="Cari nama, ID (WF-001), atau nomor WA..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
@@ -818,7 +818,7 @@
     // ==========================================
     const SUPABASE_URL = 'https://feskkwnlghozoehozwlr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_9lLEmRhiIt1Kb9IsEAL4fA_howxywwh';
-    const CACHE_STORAGE_KEY = 'bitlink_billing_supabase_cache_v1';
+    const CACHE_STORAGE_KEY = 'billing_wafa_supabase_cache_v1';
 
     const DEFAULT_WA_TEMPLATE =
 `Halo Bapak/Ibu *{nama}* ({id}),
@@ -857,10 +857,10 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
     let currentReceiptData = null;
     let yesNoResolver = null;
     let cashBalanceOffset = 0;
-    const INSTALLMENT_STORAGE_KEY = 'bitlink_billing_installments_v1';
-    const AUTH_STORAGE_KEY = 'bitlink_billing_auth_v1';
-    const ARCHIVES_STORAGE_KEY = 'bitlink_billing_monthly_archives_v1';
-    const DELETED_ARCHIVES_STORAGE_KEY = 'bitlink_billing_deleted_archives_v1';
+    const INSTALLMENT_STORAGE_KEY = 'billing_wafa_installments_v1';
+    const AUTH_STORAGE_KEY = 'billing_wafa_auth_v1';
+    const ARCHIVES_STORAGE_KEY = 'billing_wafa_monthly_archives_v1';
+    const DELETED_ARCHIVES_STORAGE_KEY = 'billing_wafa_deleted_archives_v1';
     const ARCHIVE_CLOUD_MARKER_PREFIX = '__ARSIP_BULANAN__:';
     const DELETED_ARCHIVE_MARKER_PREFIX = '__HAPUS_ARSIP_BULANAN__:';
     const ARCHIVE_BUNDLE_MARKER_PREFIX = '__ARSIP_BUNDLE_V1__:';
@@ -1719,7 +1719,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
         const match = String(c.id || '').match(/\d+/);
         return match ? Math.max(maxVal, parseInt(match[0], 10)) : maxVal;
       }, 0);
-      return 'BL-' + String(maxNum + 1).padStart(3, '0');
+      return 'WF-' + String(maxNum + 1).padStart(3, '0');
     }
 
     function openCustomerModal(customerId = null) {
@@ -2654,7 +2654,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       }
       const sampleRows = [
         {
-          'ID Pelanggan': 'BL-005',
+          'ID Pelanggan': 'WF-005',
           'Nama': 'Budi Santoso',
           'No WA': '081234567890',
           'Alamat': 'Blok A1 No. 8',
@@ -2740,7 +2740,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
         let tagihan = 150000;
         let jatuhTempo = 10;
 
-        if (cols[0] && /^BL-\d+$/i.test(cols[0])) {
+        if (cols[0] && /^(WF|BL)-\d+$/i.test(cols[0])) {
           id = cols[0].toUpperCase();
           nama = cols[1] || '';
           wa = cols[2] || '';
@@ -2762,7 +2762,7 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
         if (!id || usedIds.has(id)) {
           do {
             nextSeq += 1;
-            id = 'BL-' + String(nextSeq).padStart(3, '0');
+            id = 'WF-' + String(nextSeq).padStart(3, '0');
           } while (usedIds.has(id));
         }
         usedIds.add(id);
@@ -2954,10 +2954,10 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       }
 
       const samples = [
-        { id: 'BL-001', nama: 'Ahmad Fauzi', wa: '081234567801', alamat: 'Jl. Merpati No. 4', paket: 'Home 20 Mbps', tagihan: 200000, jatuh_tempo: 5, status: 'lunas', terakhir_bayar: getTodayISO() },
-        { id: 'BL-002', nama: 'Siti Aminah', wa: '081234567802', alamat: 'Blok B2 No. 10', paket: 'Home 10 Mbps', tagihan: 150000, jatuh_tempo: 10, status: 'belum', terakhir_bayar: null },
-        { id: 'BL-003', nama: 'Rudi Hartono', wa: '081234567803', alamat: 'Perum Indah C-7', paket: 'Home 30 Mbps', tagihan: 250000, jatuh_tempo: 15, status: 'belum', terakhir_bayar: null },
-        { id: 'BL-004', nama: 'Warung Kopi Kita', wa: '081234567804', alamat: 'Jl. Raya Pasar No. 1', paket: 'Fast 50 Mbps', tagihan: 350000, jatuh_tempo: 20, status: 'belum', terakhir_bayar: null }
+        { id: 'WF-001', nama: 'Ahmad Fauzi', wa: '081234567801', alamat: 'Jl. Merpati No. 4', paket: 'Home 20 Mbps', tagihan: 200000, jatuh_tempo: 5, status: 'lunas', terakhir_bayar: getTodayISO() },
+        { id: 'WF-002', nama: 'Siti Aminah', wa: '081234567802', alamat: 'Blok B2 No. 10', paket: 'Home 10 Mbps', tagihan: 150000, jatuh_tempo: 10, status: 'belum', terakhir_bayar: null },
+        { id: 'WF-003', nama: 'Rudi Hartono', wa: '081234567803', alamat: 'Perum Indah C-7', paket: 'Home 30 Mbps', tagihan: 250000, jatuh_tempo: 15, status: 'belum', terakhir_bayar: null },
+        { id: 'WF-004', nama: 'Warung Kopi Kita', wa: '081234567804', alamat: 'Jl. Raya Pasar No. 1', paket: 'Fast 50 Mbps', tagihan: 350000, jatuh_tempo: 20, status: 'belum', terakhir_bayar: null }
       ];
 
       try {
