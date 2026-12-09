@@ -806,8 +806,6 @@
               <option value="Home 5 Mbps">Home 5 Mbps</option>
               <option value="Home 10 Mbps">Home 10 Mbps</option>
               <option value="Home 20 Mbps">Home 20 Mbps</option>
-              <option value="Home 30 Mbps">Home 30 Mbps</option>
-              <option value="Fast 50 Mbps">Fast 50 Mbps</option>
               <option value="Custom">Paket Custom</option>
             </select>
           </div>
@@ -1010,12 +1008,11 @@ Berikut rincian tagihan internet *Billing Wafa* bulan ini:
 
 Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
 
-    const PACKAGE_PRICES = {
-  'Home 5 Mbps': ''
-  'Home 10 Mbps': ''
-  'Home 20 Mbps': ''
-  'Home 30 Mbps': ''
-  'Fast 50 Mbps': ''
+  const PACKAGE_PRICES = {
+  'Home 5 Mbps': 100000,
+  'Home 10 Mbps': 150000,
+  'Home 15 Mbps': 200000,
+  'Fast 20 Mbps': 250000
 };
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
