@@ -813,7 +813,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Tagihan Bulanan (Rp)</label>
-            <input type="number" id="cust-price" required min="0" step="1000" value="100000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+            <input type="number" id="cust-price" required min="0" step="1000" value="" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
           </div>
         </div>
 
@@ -1011,11 +1011,12 @@ Berikut rincian tagihan internet *Billing Wafa* bulan ini:
 Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
 
     const PACKAGE_PRICES = {
-      'Home 10 Mbps': 150000,
-      'Home 20 Mbps': 200000,
-      'Home 30 Mbps': 250000,
-      'Fast 50 Mbps': 350000
-    };
+  'Home 5 Mbps': ''
+  'Home 10 Mbps': ''
+  'Home 20 Mbps': ''
+  'Home 30 Mbps': ''
+  'Fast 50 Mbps': ''
+};
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
