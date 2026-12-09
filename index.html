@@ -374,7 +374,7 @@
 
 <!-- TAB 1: TAGIHAN PELANGGAN -->
 <section id="view-billing" class="space-y-4">
-  <div id="sticky-billing-toolbar" class="sticky top-[156px] sm:top-[132px] z-10 bg-slate-50 pb-2 -mx-3 px-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+  <div id="sticky-billing-toolbar" class="sticky top-[156px] sm:top-[132px] z-10 bg-slate-50 pt-3 pb-2 -mx-3 px-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
     <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
       <div class="relative flex-1 w-full md:max-w-md">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -406,8 +406,8 @@
       const headerH = header.offsetHeight;
       nav.style.top = headerH + 'px';
       if (toolbar) {
-        toolbar.style.top = (headerH + nav.offsetHeight - 2) + 'px';
-      }
+  toolbar.style.top = (headerH + nav.offsetHeight) + 'px';
+}
     }
     window.addEventListener('load', syncStickyHeaderPositions);
     window.addEventListener('resize', syncStickyHeaderPositions);
