@@ -2747,8 +2747,11 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
       let successCount = 0;
       let lastErrorMsg = '';
 
+      const AUTO_WA_DELAY_MS = 30000; // Jeda 30 detik antar pengiriman untuk mencegah spam
+
       try {
-        for (const customer of targets) {
+        for (let i = 0; i < targets.length; i++) {
+          const customer = targets[i];
           const phone = normalizeWhatsAppNumber(customer.wa);
           if (!phone) continue;
           const message = buildCustomerBillingMessage(customer, true);
@@ -2756,9 +2759,21 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
             await sendViaFonnteAPI(token, phone, message);
             sentTodaySet.add(String(customer.id));
             successCount += 1;
+            if (testBtn && isManualTrigger) {
+              testBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Terkirim ${successCount}/${targets.length}...`;
+            }
           } catch (sendErr) {
             console.error(`Gagal kirim WA Fonnte ke ${customer.nama}:`, sendErr);
             lastErrorMsg = sendErr.message || 'Gagal kirim ke Fonnte';
+          }
+
+          // Beri jeda 30 detik sebelum mengirim ke pelanggan berikutnya
+          if (i < targets.length - 1) {
+            const statusTextEl = document.getElementById('auto-wa-daily-status');
+            if (statusTextEl) {
+              statusTextEl.textContent = `Mengirim ${i + 1}/${targets.length}... jeda 30 detik sebelum pelanggan berikutnya.`;
+            }
+            await new Promise((resolve) => setTimeout(resolve, AUTO_WA_DELAY_MS));
           }
         }
 
