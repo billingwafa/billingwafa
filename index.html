@@ -1195,6 +1195,11 @@
         <div class="max-h-64 overflow-y-auto custom-scroll border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs" id="archive-detail-customers"></div>
       </div>
 
+      <div class="space-y-1.5">
+        <h4 class="font-semibold text-xs uppercase tracking-wider text-slate-500">Daftar Pengeluaran Saat Tutup Buku</h4>
+        <div class="max-h-64 overflow-y-auto custom-scroll border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs" id="archive-detail-cashflow"></div>
+      </div>
+
       <div class="flex flex-wrap gap-2 justify-between items-center pt-2 border-t border-slate-100">
         <button id="btn-download-single-archive" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium cursor-pointer">
           <i class="fa-solid fa-download mr-1.5"></i>Download JSON Arsip Ini
@@ -3693,6 +3698,24 @@ Mohon segera melakukan pembayaran agar layanan tetap lancar. Terima kasih 🙏`;
             </div>
           `;
         }).join('');
+      }
+
+      const cashListEl = document.getElementById('archive-detail-cashflow');
+      if (cashListEl) {
+        const archCashflow = (arch.cashflow || []).filter(item => (item.jenis || item.tipe || 'keluar') === 'keluar');
+        if (archCashflow.length === 0) {
+          cashListEl.innerHTML = '<div class="p-4 text-center text-slate-400">Tidak ada catatan pengeluaran pada arsip ini.</div>';
+        } else {
+          cashListEl.innerHTML = archCashflow.map((item) => `
+            <div class="p-3 flex items-center justify-between gap-2 bg-white">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-900 truncate">${escapeHTML(item.keterangan || '-')}</div>
+                <div class="text-[11px] text-slate-500">${escapeHTML(formatDateID(item.tanggal))} • ${escapeHTML(item.kategori || 'Pengeluaran')}</div>
+              </div>
+              <div class="font-semibold text-rose-600 whitespace-nowrap shrink-0">- ${formatRupiah(item.nominal || 0)}</div>
+            </div>
+          `).join('');
+        }
       }
 
       const dlBtn = document.getElementById('btn-download-single-archive');
